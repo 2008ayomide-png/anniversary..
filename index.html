@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Anniversary ❤️</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      background: #ffe6f0;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Floating Hearts */
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      color: #ff4d6d;
+      animation: floatUp linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-700px) scale(1.5); opacity: 0; }
+    }
+
+    /* Envelope */
+    .envelope {
+      width: 200px;
+      height: 120px;
+      margin: 150px auto;
+      background: #ff4d6d;
+      border-radius: 5px;
+      cursor: pointer;
+      perspective: 1000px;
+      position: relative;
+      transition: transform 0.5s ease;
+    }
+
+    .envelope .flap {
+      width: 0;
+      height: 0;
+      border-left: 100px solid transparent;
+      border-right: 100px solid transparent;
+      border-bottom: 60px solid #ff4d6d;
+      position: absolute;
+      top: -60px;
+      left: 0;
+      transform-origin: bottom;
+      transition: transform 0.6s ease;
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope .letter {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: white;
+      border-radius: 5px;
+      text-align: center;
+      padding-top: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff4d6d;
+      transform: translateY(50px);
+      transition: transform 0.6s ease;
+    }
+
+    .envelope.open .letter {
+      transform: translateY(-60px);
+    }
+
+    /* Quiz */
+    #quizContainer {
+      display: none;
+      margin-top: 50px;
+    }
+
+    #questionBox, .quiz-btn, #nextBtn, #answerInput {
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .show {
+      opacity: 1 !important;
+    }
+
+    .quiz-btn, #nextBtn {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background: #ff4d6d;
+      color: white;
+      cursor: pointer;
+    }
+
+    .quiz-btn:hover, #nextBtn:hover {
+      background: #e63957;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      font-size: 16px;
+      width: 200px;
+      border-radius: 5px;
+      border: 1px solid #ff4d6d;
+      text-align: center;
+    }
+
+    /* Final Message */
+    #finalMessage {
+      display: none;
+      margin: 50px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      width: 80%;
+      max-width: 400px;
+      color: #ff4d6d;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Envelope -->
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="letter">💌 Tap to Open</div>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quizContainer">
+    <div id="questionBox"></div>
+    <div id="buttons"></div>
+    <input type="text" id="answerInput" placeholder="Type your answer..." style="display:none;">
+    <button id="nextBtn" style="display:none;">Next</button>
+  </div>
+
+  <!-- Final Message -->
+  <div id="finalMessage">
+    <h2>Happy Anniversary, MI BABYY ( ^_^ ) ❤️</h2>
+    <p id="typingText"></p>
+  </div>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const quizContainer = document.getElementById("quizContainer");
+    const questionBox = document.getElementById("questionBox");
+    const buttonsDiv = document.getElementById("buttons");
+    const answerInput = document.getElementById("answerInput");
+    const nextBtn = document.getElementById("nextBtn");
+    const finalMessage = document.getElementById("finalMessage");
+    const typingText = document.getElementById("typingText");
+
+    let currentQuestion = 0;
+
+    const questions = [
+      { text: "Do you love me? ❤️", type: "choice", options: ["Yes", "No"] },
+      { text: "Am I the luckiest to have you? 💕", type: "choice", options: ["Yes", "No"] },
+      { text: "Would you always be mine forever? 💍", type: "choice", options: ["Yes", "No"] },
+      { text: "Do you promise to always stand by me? 🤝", type: "choice", options: ["Yes", "No"] },
+      { text: "What’s something sweet you love about us? 💌", type: "text" }
+    ];
+
+    function fadeInCSS(element) {
+      element.classList.add("show");
+    }
+
+    envelope.addEventListener("click", () => {
+      envelope.classList.add("open");
+      setTimeout(() => {
+        envelope.style.display = "none";
+        quizContainer.style.display = "block";
+        showQuestion();
+      }, 800);
+    });
+
+    function showQuestion() {
+      const current = questions[currentQuestion];
+      questionBox.classList.remove("show");
+      buttonsDiv.innerHTML = "";
+      answerInput.value = "";
+      answerInput.style.display = "none";
+      nextBtn.style.display = "none";
+
+      questionBox.textContent = current.text;
+      fadeInCSS(questionBox);
+
+      if(current.type === "choice") {
+        current.options.forEach(option => {
+          const btn = document.createElement("button");
+          btn.textContent = option;
+          btn.classList.add("quiz-btn");
+          if(option === "No") {
+            btn.addEventListener("mouseenter", () => {
+              const x = Math.random() * (window.innerWidth - 100);
+              const y = Math.random() * 200;
+              btn.style.position = "absolute";
+              btn.style.left = x + "px";
+              btn.style.top = y + "px";
+            });
+          } else {
+            btn.addEventListener("click", () => nextQuestion());
+          }
+          buttonsDiv.appendChild(btn);
+          fadeInCSS(btn);
+        });
+      } else if(current.type === "text") {
+        answerInput.style.display = "inline-block";
+        nextBtn.style.display = "inline-block";
+        fadeInCSS(answerInput);
+        fadeInCSS(nextBtn);
+      }
+    }
+
+    nextBtn.addEventListener("click", () => nextQuestion());
+
+    function nextQuestion() {
+      currentQuestion++;
+      if(currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        quizContainer.style.display = "none";
+        finalMessage.style.display = "block";
+        typeMessage();
+      }
+    }
+
+    const finalText = `Today is all about celebrating the incredible love we share and the journey we’ve had together. I feel so lucky to call you mine. You’ve shown me what true love feels like, and every day with you is the most beautiful adventure.
+
+I love everything about you—your smile, your laugh, your strength, your kindness. You make me feel safe, supported, and deeply loved. I’m so proud of the person you are and everything we’re becoming together.
+
+On our special day, I just want to say thank you. Thank you for being you. Thank you for letting me love you. And thank you for loving me right back.
+
+Here’s to another amazing year together—more memories, more laughs, and more love. I can’t wait to keep growing with you.
+
+Happy Anniversary, my heart. I love you endlessly. ❤️`;
+
+    function typeMessage(speed=25) {
+      let i = 0;
+      typingText.textContent = "";
+      function type() {
+        if(i < finalText.length){
+          typingText.textContent += finalText.charAt(i);
+          i++;
+          setTimeout(type, speed);
+        }
+      }
+      type();
+    }
+
+    // Floating hearts
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.style.left = Math.random() * window.innerWidth + 'px';
+      heart.style.animationDuration = (3 + Math.random() * 3) + 's';
+      heart.textContent = '❤️';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+    setInterval(createHeart, 500);
+  </script>
+</body>
+</html>
